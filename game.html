@@ -1,0 +1,188 @@
+<!--
+WebGL Water — Shark Game
+http://madebyevan.com/webgl-water/
+
+Copyright 2011 Evan Wallace
+Released under the MIT license
+-->
+
+<!DOCTYPE html>
+<html><head>
+  <title>Shark Game</title>
+  <meta name="viewport" content="initial-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="game-hud.css">
+  <link rel="stylesheet" href="mystery-boxes.css">
+  <link rel="stylesheet" href="scratch-ticket.css">
+  <link rel="stylesheet" href="trivia.css">
+  <link rel="stylesheet" href="leaderboard.css">
+  <style type="text/css">
+    body { background: black; overflow: hidden; }
+    img { display: none; }
+    #game-hud img { display: block; }
+    canvas { position: absolute; top: 0; left: 0; z-index: 0; }
+    #loading { position: absolute; left: 0; top: 50%; right: 0; text-align: center; margin-top: -8px; color: white; font: 13px Arial, sans-serif; z-index: 20; }
+    html.file-protocol #game-hud { display: none; }
+  </style>
+</head><body>
+  <div id="loading">Loading...</div>
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.documentElement.classList.add('file-protocol');
+      document.getElementById('loading').innerHTML =
+        'This game cannot run from a file on your computer.<br><br>' +
+        '1. Open Terminal in the webgl-water folder<br>' +
+        '2. Run: <b>npm start</b><br>' +
+        '3. In Safari, open: <a href="http://localhost:8080" style="color:#fff;text-decoration:underline">http://localhost:8080</a>';
+      document.getElementById('loading').style.padding = '0 24px';
+      document.getElementById('loading').style.lineHeight = '1.5';
+      document.getElementById('loading').style.fontSize = '14px';
+      window.__STOP_GAME__ = true;
+    }
+  </script>
+
+  <div id="game-hud">
+    <div class="hud-bar">
+      <div class="hud-section hud-identity">
+        <div class="hud-sharky">
+          <img src="gary (dragged) 2 copy.png" alt="Sharky">
+        </div>
+        <span class="hud-name">SHARKY</span>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-section hud-vitals">
+        <span class="hud-label">HP</span>
+        <div class="hud-bar-track"><div id="hud-hp-fill" class="hud-bar-fill"></div></div>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-section hud-stat">
+        <span class="hud-label">TIME</span>
+        <span id="hud-time" class="hud-value">0:00</span>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-section hud-stat">
+        <span class="hud-label">PICKLES</span>
+        <span id="hud-pickles" class="hud-value">0</span>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-section hud-stat">
+        <span class="hud-label">BONUS</span>
+        <span id="hud-bonus" class="hud-value">0</span>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div id="hud-muse" class="hud-section hud-muse">
+        <span id="hud-muse-status" class="hud-muse-status">Muse: connecting...</span>
+        <button id="train-mouth" class="hud-btn" type="button">Train mouth jump</button>
+        <div class="hud-mouth-row">
+          <div class="hud-bar-track mouth"><div id="mouth-score-fill" class="hud-bar-fill mouth"></div></div>
+          <span id="mouth-score-label" class="hud-mouth-label">Connect Muse to train jump</span>
+        </div>
+      </div>
+
+      <div id="hud-desktop" class="hud-section hud-desktop hidden">
+        <span class="hud-desktop-title">DESKTOP</span>
+        <span class="hud-desktop-hint">Click pickles to crunch!</span>
+        <span class="hud-desktop-keys">WASD / arrows to swim - Space to jump</span>
+      </div>
+    </div>
+
+    <div id="hud-paused" class="hud-overlay hidden">PAUSED</div>
+    <div id="hud-gameover" class="hud-overlay gameover hidden">
+      <div class="hud-gameover-card">
+        <div class="hud-gameover-title">WASHED UP!</div>
+        <span class="hud-sub"></span>
+        <div id="hud-leaderboard-note" class="leaderboard-note"></div>
+        <div class="hud-gameover-actions">
+          <button id="hud-play-again" class="hud-btn hud-gameover-btn" type="button">Play Again</button>
+          <button id="hud-main-menu" class="hud-btn hud-gameover-btn secondary" type="button">Main Menu</button>
+          <a id="hud-leaderboard-link" class="hud-btn hud-gameover-btn secondary hud-gameover-link" href="leaderboard.html">Leaderboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scratch-overlay" class="hidden">
+    <div class="scratch-card">
+      <div class="scratch-title">SCRATCH FOR BONUS!</div>
+      <div id="scratch-hint" class="scratch-hint">Drag to scratch the ticket!</div>
+      <div class="scratch-area">
+        <div id="scratch-prize-text" class="scratch-prize">+100</div>
+        <canvas id="scratch-canvas" class="scratch-canvas" width="320" height="180"></canvas>
+        <div id="scratch-cursor" class="scratch-cursor"></div>
+      </div>
+      <div class="scratch-progress-row">
+        <div class="scratch-progress-track">
+          <div id="scratch-progress-fill" class="scratch-progress-fill"></div>
+        </div>
+        <span id="scratch-progress-label" class="scratch-progress-label">0%</span>
+      </div>
+    </div>
+    <div id="scratch-toast" class="scratch-toast"></div>
+  </div>
+
+  <div id="mystery-overlay" class="hidden">
+    <div class="mystery-card">
+      <h2 class="mystery-title">PICK A BOX!</h2>
+      <p class="mystery-sub">Two win points. One takes points. Gamble gamble.</p>
+      <div class="mystery-row">
+        <button type="button" class="mystery-box" data-box="0">
+          <span class="mystery-box-mark">?</span>
+          <span class="mystery-box-label">Box 1</span>
+        </button>
+        <button type="button" class="mystery-box" data-box="1">
+          <span class="mystery-box-mark">?</span>
+          <span class="mystery-box-label">Box 2</span>
+        </button>
+        <button type="button" class="mystery-box" data-box="2">
+          <span class="mystery-box-mark">?</span>
+          <span class="mystery-box-label">Box 3</span>
+        </button>
+      </div>
+      <div id="mystery-result" class="mystery-result"></div>
+    </div>
+  </div>
+
+  <div id="trivia-overlay" class="hidden">
+    <div class="trivia-card">
+      <h2 class="trivia-title">TRIVIA!</h2>
+      <p class="trivia-sub">Right answer earns points. Wrong answer loses points.</p>
+      <p id="trivia-question" class="trivia-question"></p>
+      <div id="trivia-options" class="trivia-options"></div>
+      <div id="trivia-result" class="trivia-result"></div>
+    </div>
+  </div>
+
+  <img id="tiles" src="tiles.jpg">
+  <img id="xneg" src="xneg.jpg">
+  <img id="xpos" src="xpos.jpg">
+  <img id="ypos" src="ypos.jpg">
+  <img id="zneg" src="zneg.jpg">
+  <img id="zpos" src="zpos.jpg">
+
+  <script src="OES_texture_float_linear-polyfill.js"></script>
+  <script src="lightgl.js"></script>
+  <script src="pool-config.js"></script>
+  <script src="shark.js"></script>
+  <script src="cubemap.js"></script>
+  <script src="renderer.js"></script>
+  <script src="water.js"></script>
+  <script src="square-stream.js"></script>
+  <script src="jaws-music.js"></script>
+  <script src="game-sfx.js"></script>
+  <script src="scratch-ticket.js"></script>
+  <script src="mystery-boxes.js"></script>
+  <script src="trivia.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="game-hud.js"></script>
+  <script src="muse-imu.js"></script>
+  <script src="main.js"></script>
+</body></html>

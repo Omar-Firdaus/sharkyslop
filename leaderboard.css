@@ -1,0 +1,200 @@
+.leaderboard-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 0 0 14px;
+}
+
+.leaderboard-tab {
+  flex: 1;
+  max-width: 150px;
+  padding: 8px 10px;
+  background: white;
+  color: black;
+  border: 3px solid black;
+  font-family: Impact, Arial, sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.leaderboard-tab.active {
+  background: #d4000f;
+  color: white;
+}
+
+.leaderboard-tab:hover:not(.active) {
+  background: #fff5f5;
+}
+
+.leaderboard-table-wrap {
+  max-height: 340px;
+  overflow-y: auto;
+  border: 3px solid black;
+  margin-bottom: 14px;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 7px 8px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.leaderboard-table th {
+  background: #f5f5f5;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+}
+
+.leaderboard-table tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+.leaderboard-table .rank {
+  width: 36px;
+  font-weight: bold;
+  color: #d4000f;
+}
+
+.leaderboard-table .score {
+  font-weight: bold;
+}
+
+.leaderboard-empty {
+  padding: 24px 12px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  color: #555;
+}
+
+.leaderboard-empty.hidden {
+  display: none;
+}
+
+.leaderboard-note {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  color: #1a8f4a;
+  font-weight: bold;
+  margin-top: 8px;
+  min-height: 16px;
+}
+
+.leaderboard-note.error {
+  color: #d4000f;
+}
+
+.username-field {
+  margin: 0 0 14px;
+  text-align: left;
+}
+
+.username-field label {
+  display: block;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.username-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 3px solid black;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.username-status {
+  display: block;
+  margin-top: 5px;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+.username-status.good {
+  color: #1a8f4a;
+}
+
+.username-status.bad {
+  color: #888;
+}
+
+.home-box.wide {
+  width: 420px;
+}
+
+.menu-link-row {
+  margin-top: 10px;
+}
+
+.menu-link-row a {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  color: #d4000f;
+}
+
+.menu-link-row a:hover {
+  color: black;
+}
+
+.play-btn {
+  display: block;
+  background: #d4000f;
+  color: white;
+  text-decoration: none;
+  padding: 10px;
+  margin: 9px auto;
+  width: 170px;
+  font-size: 20px;
+  border: 3px solid black;
+  font-family: Impact, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.play-btn:hover {
+  background: black;
+}
+
+.play-btn.secondary {
+  background: white;
+  color: black;
+}
+
+.play-btn.secondary:hover {
+  background: black;
+  color: white;
+}
+
+.play-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.server-status {
+  margin: 14px 0 0;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  min-height: 16px;
+}
+
+.server-status.good {
+  color: #1a8f4a;
+}
+
+.server-status.bad {
+  color: #d4000f;
+  line-height: 1.4;
+}

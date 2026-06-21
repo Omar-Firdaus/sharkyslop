@@ -1,0 +1,394 @@
+#game-hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  pointer-events: none;
+  font-family: Impact, Arial, sans-serif;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: stretch;
+  min-height: 72px;
+  background: white;
+  border-top: 4px solid black;
+  box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.15);
+  pointer-events: auto;
+}
+
+.hud-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 16px;
+  min-width: 0;
+}
+
+.hud-divider {
+  width: 3px;
+  background: black;
+  flex-shrink: 0;
+}
+
+.hud-identity {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding-left: 12px;
+  flex-shrink: 0;
+}
+
+.hud-sharky {
+  flex-shrink: 0;
+  margin-top: -28px;
+}
+
+.hud-sharky img {
+  display: block;
+  width: 72px;
+  height: auto;
+  margin: 0;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.25));
+  transition: transform 0.15s ease;
+}
+
+.hud-sharky.hurt img {
+  animation: sharky-hurt 0.35s ease;
+}
+
+.hud-sharky.dead img {
+  filter: grayscale(1) drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.25));
+  transform: rotate(-18deg);
+}
+
+@keyframes sharky-hurt {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px) rotate(-6deg); }
+  75% { transform: translateX(4px) rotate(6deg); }
+}
+
+.hud-name {
+  font-size: 28px;
+  color: #d4000f;
+  letter-spacing: 1px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hud-vitals {
+  flex: 1.2;
+  min-width: 120px;
+  max-width: 280px;
+  gap: 4px;
+}
+
+.hud-stat {
+  flex-shrink: 0;
+  align-items: center;
+  text-align: center;
+  min-width: 72px;
+}
+
+.hud-label {
+  font-size: 12px;
+  color: black;
+  letter-spacing: 0.5px;
+}
+
+.hud-value {
+  font-size: 32px;
+  color: #d4000f;
+  line-height: 1;
+}
+
+.hud-bar-track {
+  height: 20px;
+  background: #eee;
+  border: 3px solid black;
+  overflow: hidden;
+}
+
+.hud-bar-track.mouth {
+  height: 10px;
+  flex: 1;
+  min-width: 60px;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: #2ecc40;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.hud-bar-fill.mid {
+  background: #ffdc00;
+}
+
+.hud-bar-fill.low {
+  background: #d4000f;
+}
+
+.hud-bar-fill.mouth {
+  width: 0%;
+  background: #2ecc40;
+  transition: width 0.08s linear;
+}
+
+.hud-muse.calibrated .hud-bar-fill.mouth {
+  background: #2b8fd4;
+}
+
+.hud-muse {
+  flex: 1.4;
+  min-width: 180px;
+  gap: 5px;
+  padding-right: 14px;
+}
+
+.hud-muse.hidden,
+.hud-desktop.hidden {
+  display: none;
+}
+
+.hud-desktop {
+  flex: 1.4;
+  min-width: 180px;
+  gap: 4px;
+  padding-right: 14px;
+}
+
+.hud-desktop-title {
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #d4000f;
+}
+
+.hud-desktop-hint {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  color: #222;
+}
+
+.hud-desktop-keys {
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  color: #555;
+}
+
+body.desktop-mode canvas {
+  cursor: crosshair;
+}
+
+.hud-muse-status {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-muse-status.muse-streaming {
+  color: #1a8f4a;
+}
+
+.hud-muse-status.muse-error {
+  color: #d4000f;
+}
+
+.hud-mouth-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-mouth-label {
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  color: #444;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.hud-btn {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  background: #d4000f;
+  color: white;
+  border: 3px solid black;
+  font-family: Impact, Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.hud-btn:hover {
+  background: black;
+}
+
+.hud-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: #d4000f;
+}
+
+.hud-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 72px;
+  color: white;
+  letter-spacing: 2px;
+  text-shadow: 4px 4px 0 black;
+  -webkit-text-stroke: 2px black;
+  pointer-events: none;
+}
+
+.hud-overlay.gameover {
+  pointer-events: auto;
+  font-size: initial;
+  letter-spacing: normal;
+}
+
+.hud-gameover-card {
+  background: white;
+  border: 4px solid black;
+  padding: 28px 36px 32px;
+  text-align: center;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
+  max-width: 90vw;
+  color: black;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+
+.hud-gameover-title {
+  font-size: 64px;
+  color: #d4000f;
+  letter-spacing: 2px;
+  line-height: 1;
+  margin-bottom: 8px;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+
+.hud-overlay.gameover .hud-sub {
+  display: block;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20px;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  letter-spacing: 0;
+}
+
+.hud-gameover-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.hud-gameover-btn {
+  width: auto;
+  min-width: 150px;
+  padding: 10px 20px;
+  font-size: 18px;
+  text-decoration: none;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  letter-spacing: 0.5px;
+}
+
+.hud-gameover-btn.secondary {
+  background: white;
+  color: black;
+}
+
+.hud-gameover-btn.secondary:hover {
+  background: black;
+  color: white;
+}
+
+.hud-gameover-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.hud-overlay.hidden {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .hud-bar {
+    flex-wrap: wrap;
+    min-height: 0;
+  }
+
+  .hud-identity {
+    flex: 1 1 auto;
+    border-bottom: 3px solid black;
+  }
+
+  .hud-vitals {
+    flex: 1 1 40%;
+    max-width: none;
+    border-bottom: 3px solid black;
+  }
+
+  .hud-stat {
+    flex: 1 1 20%;
+    border-bottom: 3px solid black;
+  }
+
+  .hud-divider {
+    display: none;
+  }
+
+  .hud-muse {
+    flex: 1 1 100%;
+    border-bottom: none;
+  }
+
+  .hud-sharky {
+    margin-top: -18px;
+  }
+
+  .hud-sharky img {
+    width: 56px;
+  }
+
+  .hud-name {
+    font-size: 22px;
+  }
+
+  .hud-value {
+    font-size: 26px;
+  }
+
+  .hud-gameover-title {
+    font-size: 44px;
+  }
+
+  .hud-gameover-btn {
+    min-width: 130px;
+    font-size: 16px;
+  }
+}

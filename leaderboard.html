@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shark Game - Leaderboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="leaderboard.css">
+</head>
+<body>
+
+  <div class="home-box wide">
+    <h1 style="font-size: 52px;">Leaderboard</h1>
+    <p>Best runs by mode. Score = pickles + bonus.</p>
+
+    <div class="username-field">
+      <label for="player-name">Your username</label>
+      <input id="player-name" maxlength="16" placeholder="Pick a name" autocomplete="off">
+      <span id="username-status" class="username-status"></span>
+    </div>
+
+    <div class="leaderboard-tabs">
+      <button type="button" class="leaderboard-tab active" data-mode="headset">Headset</button>
+      <button type="button" class="leaderboard-tab" data-mode="desktop">Desktop</button>
+    </div>
+
+    <div class="leaderboard-table-wrap">
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th>Name</th>
+            <th>Score</th>
+            <th>Pickles</th>
+            <th>Bonus</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+      <div id="leaderboard-empty" class="leaderboard-empty hidden">No scores yet. Be the first!</div>
+    </div>
+
+    <div class="menu-link-row">
+      <a href="index.html">Back to main menu</a>
+    </div>
+  </div>
+
+  <script src="leaderboard.js"></script>
+  <script>
+    var nameInput = document.getElementById('player-name');
+    var statusEl = document.getElementById('username-status');
+    var bodyEl = document.getElementById('leaderboard-body');
+    var emptyEl = document.getElementById('leaderboard-empty');
+    var tabs = document.querySelectorAll('.leaderboard-tab');
+    var activeMode = 'headset';
+
+    Leaderboard.bindUsernameInput(nameInput, statusEl);
+
+    nameInput.addEventListener('change', function() {
+      Leaderboard.requireUsername(nameInput);
+      Leaderboard.bindUsernameInput(nameInput, statusEl);
+    });
+
+    function formatTime(seconds) {
+      var s = Math.floor(seconds || 0);
+      var mins = Math.floor(s / 60);
+      var secs = s % 60;
+      return mins + ':' + (secs < 10 ? '0' : '') + secs;
+    }
+
+    function renderEntries(entries) {
+      bodyEl.innerHTML = '';
+      if (!entries || !entries.length) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      for (var i = 0; i < entries.length; i++) {
+        var row = entries[i];
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td class="rank">' + (i + 1) + '</td>' +
+          '<td>' + escapeHtml(row.username) + '</td>' +
+          '<td class="score">' + row.score + '</td>' +
+          '<td>' + row.pickles + '</td>' +
+          '<td>' + row.bonus + '</td>' +
+          '<td>' + formatTime(row.time) + '</td>';
+        bodyEl.appendChild(tr);
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function loadBoard(mode) {
+      activeMode = mode;
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.toggle('active', tabs[i].getAttribute('data-mode') === mode);
+      }
+      Leaderboard.fetch(mode).then(function(data) {
+        renderEntries(data.entries || []);
+      });
+    }
+
+    for (var j = 0; j < tabs.length; j++) {
+      tabs[j].addEventListener('click', function() {
+        loadBoard(this.getAttribute('data-mode'));
+      });
+    }
+
+    loadBoard('headset');
+  </script>
+</body>
+</html>

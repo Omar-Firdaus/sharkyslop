@@ -1,0 +1,149 @@
+#scratch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+}
+
+#scratch-overlay.hidden {
+  display: none;
+}
+
+.scratch-card {
+  background: white;
+  border: 4px solid black;
+  padding: 22px 28px 26px;
+  text-align: center;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
+  max-width: 92vw;
+}
+
+.scratch-title {
+  font-family: Impact, Arial, sans-serif;
+  font-size: 36px;
+  color: #d4000f;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.scratch-hint {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  color: #444;
+  margin-bottom: 10px;
+}
+
+.scratch-area {
+  position: relative;
+  display: inline-block;
+  border: 3px solid black;
+  line-height: 0;
+  width: 320px;
+  max-width: calc(100vw - 56px);
+}
+
+.scratch-prize {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Impact, Arial, sans-serif;
+  font-size: 42px;
+  color: #d4000f;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #fff8dc 0%, #ffe4a8 100%);
+}
+
+.scratch-canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.scratch-cursor {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 2px solid #d4000f;
+  background: rgba(212, 0, 15, 0.25);
+  pointer-events: none;
+  z-index: 2;
+  display: none;
+}
+
+.scratch-progress-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scratch-progress-track {
+  flex: 1;
+  height: 12px;
+  background: #eee;
+  border: 3px solid black;
+  overflow: hidden;
+}
+
+.scratch-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #d4000f;
+  transition: width 0.1s linear;
+}
+
+.scratch-progress-label {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  color: #333;
+  min-width: 72px;
+}
+
+.scratch-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  font-family: Impact, Arial, sans-serif;
+  font-size: 48px;
+  color: #d4000f;
+  text-shadow: 2px 2px 0 black;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  white-space: nowrap;
+}
+
+.scratch-toast.show {
+  animation: scratch-toast-pop 1.2s ease forwards;
+}
+
+@keyframes scratch-toast-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (max-width: 480px) {
+  .scratch-title { font-size: 28px; }
+  .scratch-prize { font-size: 32px; }
+}

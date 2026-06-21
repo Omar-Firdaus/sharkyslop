@@ -8,6 +8,18 @@
 
 // The data in the texture is (position.y, velocity.y, normal.x, normal.z)
 function Water() {
+  var poolHelpers = '\
+    uniform vec2 poolHalf;\
+    \
+    vec2 worldToWaterUV(vec2 xz) {\
+      return xz / (2.0 * poolHalf) + 0.5;\
+    }\
+    \
+    vec2 waterUVToWorld(vec2 uv) {\
+      return (uv - 0.5) * 2.0 * poolHalf;\
+    }\
+  ';
+
   var vertexShader = '\
     varying vec2 coord;\
     void main() {\
@@ -15,19 +27,23 @@ function Water() {
       gl_Position = vec4(gl_Vertex.xyz, 1.0);\
     }\
   ';
+
   this.plane = GL.Mesh.plane();
   if (!GL.Texture.canUseFloatingPointTextures()) {
     throw new Error('This demo requires the OES_texture_float extension');
   }
+
+  var simSize = POOL.simSize;
   var filter = GL.Texture.canUseFloatingPointLinearFiltering() ? gl.LINEAR : gl.NEAREST;
-  this.textureA = new GL.Texture(256, 256, { type: gl.FLOAT, filter: filter });
-  this.textureB = new GL.Texture(256, 256, { type: gl.FLOAT, filter: filter });
+  this.textureA = new GL.Texture(simSize, simSize, { type: gl.FLOAT, filter: filter });
+  this.textureB = new GL.Texture(simSize, simSize, { type: gl.FLOAT, filter: filter });
   if ((!this.textureA.canDrawTo() || !this.textureB.canDrawTo()) && GL.Texture.canUseHalfFloatingPointTextures()) {
     filter = GL.Texture.canUseHalfFloatingPointLinearFiltering() ? gl.LINEAR : gl.NEAREST;
-    this.textureA = new GL.Texture(256, 256, { type: gl.HALF_FLOAT_OES, filter: filter });
-    this.textureB = new GL.Texture(256, 256, { type: gl.HALF_FLOAT_OES, filter: filter });
+    this.textureA = new GL.Texture(simSize, simSize, { type: gl.HALF_FLOAT_OES, filter: filter });
+    this.textureB = new GL.Texture(simSize, simSize, { type: gl.HALF_FLOAT_OES, filter: filter });
   }
-  this.dropShader = new GL.Shader(vertexShader, '\
+
+  this.dropShader = new GL.Shader(vertexShader, poolHelpers + '\
     const float PI = 3.141592653589793;\
     uniform sampler2D texture;\
     uniform vec2 center;\
@@ -39,16 +55,17 @@ function Water() {
       vec4 info = texture2D(texture, coord);\
       \
       /* add the drop to the height */\
-      float drop = max(0.0, 1.0 - length(center * 0.5 + 0.5 - coord) / radius);\
+      float drop = max(0.0, 1.0 - length(worldToWaterUV(center) - coord) / radius);\
       drop = 0.5 - cos(drop * PI) * 0.5;\
       info.r += drop * strength;\
       \
       gl_FragColor = info;\
     }\
   ');
-  this.updateShader = new GL.Shader(vertexShader, '\
+  this.updateShader = new GL.Shader(vertexShader, poolHelpers + '\
     uniform sampler2D texture;\
     uniform vec2 delta;\
+    uniform vec2 textureSize;\
     varying vec2 coord;\
     void main() {\
       /* get vertex info */\
@@ -73,26 +90,34 @@ function Water() {
       /* move the vertex along the velocity */\
       info.r += info.g;\
       \
+      /* damp waves near pool walls */\
+      float border = min(min(coord.x, 1.0 - coord.x), min(coord.y, 1.0 - coord.y));\
+      float edgeFactor = smoothstep(0.0, 3.0 / min(textureSize.x, textureSize.y), border);\
+      info.r *= edgeFactor;\
+      info.g *= mix(0.85, 1.0, edgeFactor);\
+      \
       gl_FragColor = info;\
     }\
   ');
-  this.normalShader = new GL.Shader(vertexShader, '\
+  this.normalShader = new GL.Shader(vertexShader, poolHelpers + '\
     uniform sampler2D texture;\
     uniform vec2 delta;\
+    uniform vec2 textureSize;\
     varying vec2 coord;\
     void main() {\
       /* get vertex info */\
       vec4 info = texture2D(texture, coord);\
       \
       /* update the normal */\
-      vec3 dx = vec3(delta.x, texture2D(texture, vec2(coord.x + delta.x, coord.y)).r - info.r, 0.0);\
-      vec3 dy = vec3(0.0, texture2D(texture, vec2(coord.x, coord.y + delta.y)).r - info.r, delta.y);\
+      vec2 worldDelta = 2.0 * poolHalf / textureSize;\
+      vec3 dx = vec3(worldDelta.x, texture2D(texture, vec2(coord.x + delta.x, coord.y)).r - info.r, 0.0);\
+      vec3 dy = vec3(0.0, texture2D(texture, vec2(coord.x, coord.y + delta.y)).r - info.r, worldDelta.y);\
       info.ba = normalize(cross(dy, dx)).xz;\
       \
       gl_FragColor = info;\
     }\
   ');
-  this.sphereShader = new GL.Shader(vertexShader, '\
+  this.sphereShader = new GL.Shader(vertexShader, poolHelpers + '\
     uniform sampler2D texture;\
     uniform vec3 oldCenter;\
     uniform vec3 newCenter;\
@@ -100,7 +125,7 @@ function Water() {
     varying vec2 coord;\
     \
     float volumeInSphere(vec3 center) {\
-      vec3 toCenter = vec3(coord.x * 2.0 - 1.0, 0.0, coord.y * 2.0 - 1.0) - center;\
+      vec3 toCenter = vec3(waterUVToWorld(coord), 0.0) - center;\
       float t = length(toCenter) / radius;\
       float dy = exp(-pow(t * 1.5, 6.0));\
       float ymin = min(0.0, center.y - dy);\
@@ -130,7 +155,8 @@ Water.prototype.addDrop = function(x, y, radius, strength) {
     this_.dropShader.uniforms({
       center: [x, y],
       radius: radius,
-      strength: strength
+      strength: strength,
+      poolHalf: [POOL.halfX, POOL.halfZ]
     }).draw(this_.plane);
   });
   this.textureB.swapWith(this.textureA);
@@ -143,7 +169,8 @@ Water.prototype.moveSphere = function(oldCenter, newCenter, radius) {
     this_.sphereShader.uniforms({
       oldCenter: oldCenter,
       newCenter: newCenter,
-      radius: radius
+      radius: radius,
+      poolHalf: [POOL.halfX, POOL.halfZ]
     }).draw(this_.plane);
   });
   this.textureB.swapWith(this.textureA);
@@ -151,10 +178,13 @@ Water.prototype.moveSphere = function(oldCenter, newCenter, radius) {
 
 Water.prototype.stepSimulation = function() {
   var this_ = this;
+  var size = this_.textureA.width;
   this.textureB.drawTo(function() {
     this_.textureA.bind();
     this_.updateShader.uniforms({
-      delta: [1 / this_.textureA.width, 1 / this_.textureA.height]
+      delta: [1 / size, 1 / size],
+      textureSize: [size, size],
+      poolHalf: [POOL.halfX, POOL.halfZ]
     }).draw(this_.plane);
   });
   this.textureB.swapWith(this.textureA);
@@ -162,10 +192,13 @@ Water.prototype.stepSimulation = function() {
 
 Water.prototype.updateNormals = function() {
   var this_ = this;
+  var size = this_.textureA.width;
   this.textureB.drawTo(function() {
     this_.textureA.bind();
     this_.normalShader.uniforms({
-      delta: [1 / this_.textureA.width, 1 / this_.textureA.height]
+      delta: [1 / size, 1 / size],
+      textureSize: [size, size],
+      poolHalf: [POOL.halfX, POOL.halfZ]
     }).draw(this_.plane);
   });
   this.textureB.swapWith(this.textureA);

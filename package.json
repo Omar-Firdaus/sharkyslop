@@ -1,0 +1,12 @@
+{
+  "name": "webgl-water",
+  "private": true,
+  "scripts": {
+    "start": "node imu-server.js",
+    "stop": "lsof -ti:8080 | xargs kill -9 2>/dev/null || true",
+    "restart": "npm run stop && npm start"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
