@@ -88,13 +88,19 @@ var bonusPoints = 0;
 var gameTime = 0;
 var gameOver = false;
 var scratchMode = false;
-var jackpotRewardIndex = 0;
+var jackpotRewardIndex = 2;
 var IMU_TILT_RANGE = 0.85;
 var imuTargetX = 0;
 var imuTargetZ = 0;
 var imuTargetDepth = 0;
 var imuCurrentDepth = 0;
 var IMU_DEPTH_RANGE = 0.55;
+var desktopLane = 1;
+
+function getDesktopLaneXs() {
+  var spread = POOL.halfX * 0.55;
+  return [-spread, 0, spread];
+}
 var SURFACE_Y = 0;
 var SURFACE_SINK = -0.16;
 var JUMP_VELOCITY = 3.8;
@@ -213,7 +219,10 @@ window.onload = function() {
     renderer.setShark(shark);
     document.getElementById('loading').innerHTML = 'Loading pickles...';
     PropModel.load('models/pickle.obj', function(pickle) {
-      squareStream = new SquareStream({ mesh: pickle.mesh });
+      squareStream = new SquareStream({
+        mesh: pickle.mesh,
+        laneXs: desktopMode ? getDesktopLaneXs() : null
+      });
       startApp(ratio);
     }, handleError, { yawRotation: -Math.PI * 0.5 });
   }, function(err) {
@@ -260,6 +269,7 @@ function startApp(ratio) {
   ScratchTicket.init();
   MysteryBoxes.init();
   Trivia.init();
+  PennySlots.init();
   GameHUD.update({
     health: gameHealth,
     maxHealth: MAX_HEALTH,
@@ -277,7 +287,7 @@ function startApp(ratio) {
 
   function openJackpotReward() {
     scratchMode = true;
-    var kind = jackpotRewardIndex % 3;
+    var kind = jackpotRewardIndex % 4;
     if (kind === 0) {
       ScratchTicket.open(function(earned) {
         bonusPoints += earned;
@@ -290,8 +300,14 @@ function startApp(ratio) {
         jackpotRewardIndex++;
         finishJackpotReward();
       });
-    } else {
+    } else if (kind === 2) {
       Trivia.open(function(delta) {
+        bonusPoints += delta;
+        jackpotRewardIndex++;
+        finishJackpotReward();
+      });
+    } else {
+      PennySlots.open(function(delta) {
         bonusPoints += delta;
         jackpotRewardIndex++;
         finishJackpotReward();
@@ -357,7 +373,8 @@ function startApp(ratio) {
     gameOver = false;
     paused = false;
     scratchMode = false;
-    jackpotRewardIndex = 0;
+    jackpotRewardIndex = 2;
+    if (typeof Trivia !== 'undefined') Trivia.resetSession();
     cameraShake = 0;
     isJumping = false;
     isSplashing = false;
@@ -366,6 +383,7 @@ function startApp(ratio) {
     imuTargetZ = 0;
     imuTargetDepth = 0;
     imuCurrentDepth = 0;
+    desktopLane = 1;
 
     center.x = 0;
     center.z = 0;
@@ -381,6 +399,7 @@ function startApp(ratio) {
     if (typeof ScratchTicket !== 'undefined') ScratchTicket.close();
     if (typeof MysteryBoxes !== 'undefined') MysteryBoxes.close();
     if (typeof Trivia !== 'undefined') Trivia.close();
+    if (typeof PennySlots !== 'undefined') PennySlots.close();
 
     GameHUD.hideGameOver();
     GameHUD.update(hudStats());
@@ -447,20 +466,9 @@ function startApp(ratio) {
 
   var oldX, oldY;
 
-  function tryClickPickle(x, y) {
-    setupCamera();
-    var tracer = new GL.Raytracer();
-    var ray = tracer.getRayForPixel(x * ratio, y * ratio);
-    return squareStream.tryRayHit(tracer.eye, ray, getCameraPosition(), onPickleCrunch);
-  }
-
   function startDrag(x, y) {
     if (scratchMode) return;
-    if (desktopMode) {
-      tryClickPickle(x, y);
-      mode = -1;
-      return;
-    }
+    if (desktopMode) return;
     oldX = x;
     oldY = y;
     setupCamera();
@@ -553,6 +561,13 @@ function startApp(ratio) {
   };
 
   document.onkeydown = function(e) {
+    if (desktopMode && !scratchMode && !gameOver && !e.repeat) {
+      if (e.which === 37 || e.which === 'A'.charCodeAt(0)) {
+        desktopLane = Math.max(0, desktopLane - 1);
+      } else if (e.which === 39 || e.which === 'D'.charCodeAt(0)) {
+        desktopLane = Math.min(2, desktopLane + 1);
+      }
+    }
     if (e.which == ' '.charCodeAt(0)) {
       e.preventDefault();
       tryJump();
@@ -591,16 +606,14 @@ function startApp(ratio) {
     if (!paused) gameTime += seconds;
 
     if (desktopMode && !scratchMode) {
+      var targetX = getDesktopLaneXs()[desktopLane];
+      var laneBlend = Math.min(1, seconds * 16);
+      center.x += (targetX - center.x) * laneBlend;
       var moveSpeed = 1.35 * POOL.maxHalf * seconds;
-      if (GL.keys.LEFT || GL.keys.A) center.x -= moveSpeed;
-      if (GL.keys.RIGHT || GL.keys.D) center.x += moveSpeed;
       if (GL.keys.UP || GL.keys.W) center.z -= moveSpeed;
       if (GL.keys.DOWN || GL.keys.S) center.z += moveSpeed;
-      if (GL.keys.LEFT || GL.keys.RIGHT || GL.keys.UP || GL.keys.DOWN ||
-          GL.keys.A || GL.keys.W || GL.keys.S || GL.keys.D) {
-        clampSphereXZ();
-        if (isOnSurface()) velocity.x = 0, velocity.z = 0;
-      }
+      clampSphereXZ();
+      if (isOnSurface()) velocity.x = 0, velocity.z = 0;
     } else if (useMuseIMU && mode != MODE_MOVE_SPHERE) {
       var blend = Math.min(1, seconds * 12);
       center.x += (imuTargetX - center.x) * blend;
@@ -654,9 +667,7 @@ function startApp(ratio) {
     renderer.updateCaustics(water);
     shakePhase += seconds * 28;
     cameraShake = Math.max(0, cameraShake - seconds * CAMERA_SHAKE_DECAY);
-    if (!desktopMode) {
-      squareStream.checkCollisions(center.x, center.y, center.z, radius, getCameraPosition(), onPickleCrunch);
-    }
+    squareStream.checkCollisions(center.x, center.y, center.z, radius, getCameraPosition(), onPickleCrunch);
     if (JawsMusic.playing && squareStream) {
       var nearest = squareStream.getNearestThreat(center.x, center.y, center.z, getCameraPosition());
       var tension = nearest === Infinity ? 0 : Math.max(0, 1 - nearest / (2.2 * POOL.maxHalf));

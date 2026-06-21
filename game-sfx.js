@@ -72,7 +72,10 @@ var GameSFX = {
   },
 
   playSnap: function(when, power, startFreq) {
-    var ctx = this.ctx;
+    var ctx = this.ensureContext();
+    if (!ctx || !this.master) return;
+    when = when != null ? when : ctx.currentTime;
+    power = power != null ? power : 1;
     startFreq = startFreq || 280;
 
     var snap = ctx.createOscillator();

@@ -14,6 +14,7 @@ Released under the MIT license
   <link rel="stylesheet" href="mystery-boxes.css">
   <link rel="stylesheet" href="scratch-ticket.css">
   <link rel="stylesheet" href="trivia.css">
+  <link rel="stylesheet" href="penny-slots.css">
   <link rel="stylesheet" href="leaderboard.css">
   <style type="text/css">
     body { background: black; overflow: hidden; }
@@ -90,8 +91,8 @@ Released under the MIT license
 
       <div id="hud-desktop" class="hud-section hud-desktop hidden">
         <span class="hud-desktop-title">DESKTOP</span>
-        <span class="hud-desktop-hint">Click pickles to crunch!</span>
-        <span class="hud-desktop-keys">WASD / arrows to swim - Space to jump</span>
+        <span class="hud-desktop-hint">Steer into pickles to crunch them!</span>
+        <span class="hud-desktop-keys">A/D or arrows to switch lanes - W/S to swim back and forth - Space to jump</span>
       </div>
     </div>
 
@@ -154,10 +155,27 @@ Released under the MIT license
   <div id="trivia-overlay" class="hidden">
     <div class="trivia-card">
       <h2 class="trivia-title">TRIVIA!</h2>
-      <p class="trivia-sub">Right answer earns points. Wrong answer loses points.</p>
+      <p id="trivia-sub" class="trivia-sub">Right answer earns points. Wrong answer loses points.</p>
       <p id="trivia-question" class="trivia-question"></p>
       <div id="trivia-options" class="trivia-options"></div>
       <div id="trivia-result" class="trivia-result"></div>
+    </div>
+  </div>
+
+  <div id="slots-overlay" class="hidden">
+    <div class="slots-card">
+      <h2 class="slots-title">PENNY SLOTS</h2>
+      <p class="slots-sub">Three of a kind wins big. Two matches pays a little.</p>
+      <div class="slots-machine">
+        <div class="slots-payline">--- payline ---</div>
+        <div class="slots-reels">
+          <div id="slots-reel-0" class="slots-reel"><div class="slots-symbol">?</div></div>
+          <div id="slots-reel-1" class="slots-reel"><div class="slots-symbol">?</div></div>
+          <div id="slots-reel-2" class="slots-reel"><div class="slots-symbol">?</div></div>
+        </div>
+        <button id="slots-spin" type="button" class="slots-spin">PULL LEVER</button>
+      </div>
+      <div id="slots-result" class="slots-result"></div>
     </div>
   </div>
 
@@ -181,6 +199,7 @@ Released under the MIT license
   <script src="scratch-ticket.js"></script>
   <script src="mystery-boxes.js"></script>
   <script src="trivia.js"></script>
+  <script src="penny-slots.js"></script>
   <script src="leaderboard.js"></script>
   <script src="game-hud.js"></script>
   <script src="muse-imu.js"></script>

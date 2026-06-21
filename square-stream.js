@@ -8,7 +8,7 @@ function SquareStream(options) {
   options = options || {};
   if (!options.mesh) throw new Error('SquareStream requires a loaded mesh');
   this.count = options.count || 6;
-  this.speed = options.speed || 0.58;
+  this.speed = options.speed || 0.493;
   this.maxSize = (options.maxSize || 0.55) * POOL.maxHalf;
   this.floatY = options.floatY != null ? options.floatY : SURFACE_Y + 0.35;
   this.hitBoxScale = options.hitBoxScale || 2.0;
@@ -17,6 +17,7 @@ function SquareStream(options) {
   this.debris = [];
   this.propMesh = options.mesh;
   this.jackpotChance = options.jackpotChance != null ? options.jackpotChance : 0.28;
+  this.laneXs = options.laneXs && options.laneXs.length ? options.laneXs.slice() : null;
 
   this.shader = new GL.Shader('\
     varying vec3 normal;\
@@ -74,11 +75,18 @@ SquareStream.prototype.passZ = function(camera) {
   return camera.z + 2.5 * POOL.maxHalf;
 };
 
+SquareStream.prototype.pickLaneX = function() {
+  if (!this.laneXs) {
+    return (Math.random() * 2 - 1) * POOL.halfX * 0.65;
+  }
+  return this.laneXs[Math.floor(Math.random() * this.laneXs.length)];
+};
+
 SquareStream.prototype.createBox = function(phase, camera) {
   var start = this.farZ();
   var end = camera ? this.passZ(camera) : start + 10 * POOL.maxHalf;
   return {
-    x: (Math.random() * 2 - 1) * POOL.halfX * 0.65,
+    x: this.pickLaneX(),
     y: this.floatY,
     z: start + phase * (end - start),
     spin: Math.random() * 6.28,
